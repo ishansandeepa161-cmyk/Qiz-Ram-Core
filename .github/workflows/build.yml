@@ -8,6 +8,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -17,9 +20,6 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: Scaffold Qiz Booster Project
         run: |
@@ -114,7 +114,9 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android"
               android:shape="oval">
               <solid android:color="#05080F" />
-              <stroke android:width="4dp" android:color="#00E5FF" />
+              <stroke
+                  android:width="4dp"
+                  android:color="#00E5FF" />
           </shape>
           EOF
 
@@ -123,7 +125,9 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android"
               android:shape="oval">
               <solid android:color="#060C18" />
-              <stroke android:width="4dp" android:color="#00E5FF" />
+              <stroke
+                  android:width="4dp"
+                  android:color="#00E5FF" />
           </shape>
           EOF
 
