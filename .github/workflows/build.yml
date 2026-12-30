@@ -18,14 +18,365 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Scaffold Qiz Booster Project
+        run: |
+          mkdir -p app/src/main/java/com/ishan/qizramcare
+          mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/drawable
+
+          cat << 'EOF' > settings.gradle
+          pluginManagement {
+            repositories {
+              google()
+              mavenCentral()
+              gradlePluginPortal()
+            }
+          }
+          dependencyResolutionManagement {
+            repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+            repositories {
+              google()
+              mavenCentral()
+            }
+          }
+          rootProject.name = "Qiz Booster"
+          include ':app'
+          EOF
+
+          cat << 'EOF' > build.gradle
+          plugins {
+            id 'com.android.application' version '8.2.0' apply false
+          }
+          EOF
+
+          cat << 'EOF' > app/build.gradle
+          plugins {
+            id 'com.android.application'
+          }
+
+          android {
+            namespace 'com.ishan.qizramcare'
+            compileSdk 34
+
+            defaultConfig {
+              applicationId "com.ishan.qizramcare"
+              minSdk 24
+              targetSdk 34
+              versionCode 1
+              versionName "1.0"
+            }
+
+            buildTypes {
+              release {
+                minifyEnabled false
+              }
+            }
+            compileOptions {
+              sourceCompatibility JavaVersion.VERSION_17
+              targetCompatibility JavaVersion.VERSION_17
+            }
+          }
+
+          dependencies {
+            implementation 'androidx.appcompat:appcompat:1.6.1'
+            implementation 'com.google.android.material:material:1.11.0'
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
+              <application
+                  android:allowBackup="true"
+                  android:icon="@drawable/ic_launcher_neon"
+                  android:roundIcon="@drawable/ic_launcher_neon"
+                  android:label="Qiz Booster"
+                  android:supportsRtl="true"
+                  android:theme="@style/Theme.AppCompat.DayNight.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_launcher_neon.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="oval">
+              <solid android:color="#05080F" />
+              <stroke android:width="4dp" android:color="#00E5FF" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_ring_blue.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="oval">
+              <solid android:color="#060C18" />
+              <stroke android:width="4dp" android:color="#00E5FF" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/btn_neon_blue.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <solid android:color="#0B1C38" />
+              <stroke android:width="2dp" android:color="#00E5FF" />
+              <corners android:radius="28dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="#03060C"
+              android:gravity="center_horizontal"
+              android:orientation="vertical"
+              android:padding="24dp">
+
+              <TextView
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="28dp"
+                  android:text="QIZ BOOSTER"
+                  android:textColor="#00E5FF"
+                  android:textSize="26sp"
+                  android:textStyle="bold"
+                  android:letterSpacing="0.12" />
+
+              <TextView
+                  android:id="@+id/tvStatus"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="8dp"
+                  android:text="System Ready"
+                  android:textColor="#80D8FF"
+                  android:textSize="14sp" />
+
+              <FrameLayout
+                  android:id="@+id/gaugeContainer"
+                  android:layout_width="230dp"
+                  android:layout_height="230dp"
+                  android:layout_marginTop="44dp"
+                  android:background="@drawable/bg_ring_blue"
+                  android:elevation="8dp">
+
+                  <LinearLayout
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:layout_gravity="center"
+                      android:gravity="center"
+                      android:orientation="vertical">
+
+                      <TextView
+                          android:id="@+id/tvRamPercent"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="--%"
+                          android:textColor="#FFFFFF"
+                          android:textSize="48sp"
+                          android:textStyle="bold" />
+
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="RAM USED"
+                          android:textColor="#00E5FF"
+                          android:textSize="12sp"
+                          android:textStyle="bold"
+                          android:letterSpacing="0.1" />
+                  </LinearLayout>
+              </FrameLayout>
+
+              <TextView
+                  android:id="@+id/tvRamDetails"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="32dp"
+                  android:gravity="center"
+                  android:text="Checking system memory..."
+                  android:textColor="#B0BEC5"
+                  android:textSize="15sp"
+                  android:lineSpacingExtra="4dp" />
+
+              <Button
+                  android:id="@+id/btnClean"
+                  android:layout_width="240dp"
+                  android:layout_height="56dp"
+                  android:layout_marginTop="48dp"
+                  android:background="@drawable/btn_neon_blue"
+                  android:text="BOOST NOW"
+                  android:textColor="#00E5FF"
+                  android:textSize="16sp"
+                  android:textStyle="bold"
+                  android:letterSpacing="0.12" />
+
+              <View
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1" />
+
+              <TextView
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_marginBottom="12dp"
+                  android:text="Powered By Ishan Sandeepa"
+                  android:textColor="#455A64"
+                  android:textSize="12sp" />
+          </LinearLayout>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/ishan/qizramcare/MainActivity.java
+          package com.ishan.qizramcare;
+
+          import android.app.ActivityManager;
+          import android.content.Context;
+          import android.content.pm.ApplicationInfo;
+          import android.content.pm.PackageManager;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.view.animation.AlphaAnimation;
+          import android.widget.Button;
+          import android.widget.FrameLayout;
+          import android.widget.TextView;
+          import android.widget.Toast;
+
+          import androidx.appcompat.app.AppCompatActivity;
+
+          import java.util.List;
+
+          public class MainActivity extends AppCompatActivity {
+              private TextView tvRamPercent, tvRamDetails, tvStatus;
+              private Button btnClean;
+              private FrameLayout gaugeContainer;
+              private ActivityManager activityManager;
+              private final Handler handler = new Handler(Looper.getMainLooper());
+
+              private final Runnable ramUpdater = new Runnable() {
+                  @Override
+                  public void run() {
+                      updateRamInfo();
+                      handler.postDelayed(this, 2000);
+                  }
+              };
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  setContentView(R.layout.activity_main);
+
+                  tvRamPercent = findViewById(R.id.tvRamPercent);
+                  tvRamDetails = findViewById(R.id.tvRamDetails);
+                  tvStatus = findViewById(R.id.tvStatus);
+                  btnClean = findViewById(R.id.btnClean);
+                  gaugeContainer = findViewById(R.id.gaugeContainer);
+
+                  activityManager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+                  btnClean.setOnClickListener(v -> cleanMemory());
+              }
+
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  handler.post(ramUpdater);
+              }
+
+              @Override
+              protected void onPause() {
+                  super.onPause();
+                  handler.removeCallbacks(ramUpdater);
+              }
+
+              private long[] getMemoryStats() {
+                  ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+                  activityManager.getMemoryInfo(mi);
+                  long totalMb = mi.totalMem / (1024 * 1024);
+                  long availMb = mi.availMem / (1024 * 1024);
+                  long usedMb = totalMb - availMb;
+                  return new long[]{usedMb, totalMb, availMb};
+              }
+
+              private void updateRamInfo() {
+                  long[] stats = getMemoryStats();
+                  long usedMb = stats[0];
+                  long totalMb = stats[1];
+                  long availMb = stats[2];
+                  int percent = (int) ((usedMb * 100) / totalMb);
+                  tvRamPercent.setText(percent + "%");
+                  tvRamDetails.setText(String.format("Used: %d MB / Total: %d MB\nAvailable: %d MB", usedMb, totalMb, availMb));
+              }
+
+              private void cleanMemory() {
+                  btnClean.setEnabled(false);
+                  btnClean.setText("BOOSTING...");
+                  tvStatus.setText("Clearing background RAM...");
+                  long beforeFree = getMemoryStats()[2];
+
+                  AlphaAnimation pulse = new AlphaAnimation(1.0f, 0.3f);
+                  pulse.setDuration(400);
+                  pulse.setRepeatCount(2);
+                  pulse.setRepeatMode(AlphaAnimation.REVERSE);
+                  gaugeContainer.startAnimation(pulse);
+
+                  new Thread(() -> {
+                      PackageManager pm = getPackageManager();
+                      List<ApplicationInfo> apps = pm.getInstalledApplications(0);
+                      String myPackage = getPackageName();
+                      int killedCount = 0;
+
+                      for (ApplicationInfo app : apps) {
+                          if ((app.flags & ApplicationInfo.FLAG_SYSTEM) == 0 && !app.packageName.equals(myPackage)) {
+                              activityManager.killBackgroundProcesses(app.packageName);
+                              killedCount++;
+                          }
+                      }
+
+                      try {
+                          Thread.sleep(1200);
+                      } catch (InterruptedException ignored) {}
+
+                      long afterFree = getMemoryStats()[2];
+                      long freedMb = Math.max(0, afterFree - beforeFree);
+                      int finalKilled = killedCount;
+
+                      handler.post(() -> {
+                          updateRamInfo();
+                          btnClean.setEnabled(true);
+                          btnClean.setText("BOOST NOW");
+                          tvStatus.setText("Device Boosted! Freed ~" + freedMb + " MB");
+                          Toast.makeText(
+                                  MainActivity.this,
+                                  "Boosted " + finalKilled + " apps • Released " + freedMb + " MB",
+                                  Toast.LENGTH_SHORT
+                          ).show();
+                      });
+                  }).start();
+              }
+          }
+          EOF
+
+      - name: Generate Gradle Wrapper
+        run: gradle wrapper --gradle-version 8.5
 
       - name: Build Debug APK
-        run: gradle assembleDebug
+        run: ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Qiz-Ram-Care-APK
+          name: Qiz-Booster-APK
           path: app/build/outputs/apk/debug/app-debug.apk
