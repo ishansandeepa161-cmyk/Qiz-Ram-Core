@@ -27,6 +27,12 @@ jobs:
           mkdir -p app/src/main/res/layout
           mkdir -p app/src/main/res/drawable
 
+          cat << 'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2560m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=false
+          EOF
+
           cat << 'EOF' > settings.gradle
           pluginManagement {
             repositories {
@@ -136,7 +142,9 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android"
               android:shape="rectangle">
               <solid android:color="#0B1C38" />
-              <stroke android:width="2dp" android:color="#00E5FF" />
+              <stroke
+                  android:width="2dp"
+                  android:color="#00E5FF" />
               <corners android:radius="28dp" />
           </shape>
           EOF
@@ -377,7 +385,7 @@ jobs:
         run: gradle wrapper --gradle-version 8.5
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
